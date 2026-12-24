@@ -1,24 +1,35 @@
 <!doctype html>
 <html lang="fa" dir="rtl">
 <head>
-  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-  <meta name="theme-color" content="#07130f"><title>Jiringi Mining</title>
-  <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <link rel="stylesheet" href="/static/style.css">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#071c13"><title>جیرینگی | Jiringi Mining</title>
+<link rel="stylesheet" href="/static/style.css">
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
 </head>
 <body>
-  <main class="app">
-    <header><div class="brand"><div class="logo">J</div><div><h1>JIRINGI</h1><span>MINING CLUB</span></div></div><div class="pill">● آنلاین</div></header>
-    <section class="hero"><p class="eyebrow">موجودی شما</p><div class="balance"><strong id="balance">0</strong><span>JRG</span></div><div class="sub">کل استخراج: <b id="total">0</b> JRG</div></section>
-    <section class="mine-card">
-      <div class="ore">⛏️</div><p class="eyebrow">وضعیت استخراج</p><h2 id="status">آماده شروع</h2>
-      <div class="timer" id="timer">24:00:00</div><div class="progress"><i id="progress"></i></div>
-      <div class="stats"><div><span>سرعت استخراج</span><b id="rate">10</b><small> JRG / ساعت</small></div><div><span>سطح دستگاه</span><b id="level">1</b></div></div>
-      <button id="mainBtn" class="primary" disabled>در حال بارگذاری...</button>
-      <p class="hint" id="hint">برای شروع، استخراج را فعال کن.</p>
-    </section>
-    <section class="upgrade"><div><p class="eyebrow">قدرت بیشتر</p><h3>ارتقای دستگاه</h3><p>سطح فعلی: <b id="upgradeLevel">1</b></p></div><div class="lock">🔒</div><p class="upgrade-note">پرداخت و ارتقای خودکار TON در مرحله بعد فعال می‌شود. فعلاً هیچ پرداختی انجام نده.</p></section>
-    <footer>Jiringi Mining · امتیازهای بازی فعلاً توکن قابل برداشت یا دارای ارزش تضمین‌شده نیستند.</footer>
-  </main>
-  <script src="/static/app.js"></script>
+<div class="app-shell">
+<header class="topbar"><div class="brand"><div class="brand-icon">J</div><div><b>JIRINGI</b><small>MINING NETWORK</small></div></div><div class="online"><i></i> ONLINE</div></header>
+<main>
+<section class="hero panel"><div class="hero-glow"></div><div class="hero-top"><span class="eyebrow">داشبورد استخراج</span><span id="levelTag" class="level-tag">LEVEL 1</span></div>
+<h1>سلام <span id="playerName">ماینر</span> 👋</h1><p class="muted">به شبکه جیرینگی خوش اومدی</p>
+<div class="balance-label">موجودی قابل برداشت</div><div class="balance"><span id="balance">0</span><small>JRG</small></div>
+<div class="stats"><div><small>سرعت استخراج</small><b><span id="rate">1</span> <em>JRG / ساعت</em></b></div><div><small>وضعیت شبکه</small><b class="green">فعال</b></div></div>
+</section>
+<section class="panel mining-panel"><div class="section-head"><div><span class="eyebrow">MINING SESSION</span><h2>استخراج ۲۴ ساعته</h2></div><span class="live-dot">LIVE</span></div>
+<div class="timer-wrap"><div class="timer-ring"><div class="timer-inner"><small id="timerCaption">آماده شروع</small><strong id="timer">24:00:00</strong><small>زمان باقی‌مانده</small></div></div></div>
+<button id="mineBtn" class="primary-btn">شروع استخراج</button><p id="mineHint" class="hint">با شروع، استخراج تا ۲۴ ساعت ادامه دارد؛ حتی اگر از بازی خارج شوی.</p>
+</section>
+<section class="panel"><div class="section-head"><div><span class="eyebrow">UPGRADE CENTER</span><h2>ارتقای سطح</h2></div><span class="muted">صفحه ۲ / ارتقا</span></div>
+<p class="hint">هر سطح سرعت استخراج را بیشتر می‌کند. پرداخت با TON Wallet انجام می‌شود.</p><div id="levels" class="levels"></div>
+<div class="wallet-row"><div><b>کیف پول TON</b><small id="walletStatus">هنوز متصل نشده</small></div><button id="connectBtn" class="outline-btn">اتصال کیف پول</button></div>
+<div id="ton-connect"></div><p id="paymentStatus" class="hint"></p>
+</section>
+<section class="panel"><div class="section-head"><div><span class="eyebrow">WITHDRAWAL</span><h2>برداشت امتیاز</h2></div><span id="withdrawTag" class="lock-tag">قفل</span></div>
+<p id="withdrawInfo" class="hint">برای فعال شدن برداشت، ابتدا به سطح ۲ ارتقا بده.</p>
+<div class="form-row"><input id="withdrawAmount" type="number" min="1000" placeholder="مقدار برداشت (حداقل ۱۰۰۰)"><button id="withdrawBtn" class="outline-btn" disabled>ثبت درخواست</button></div>
+<p class="hint">درخواست‌ها پس از بررسی مدیر پرداخت می‌شوند؛ امتیاز بازی معادل تضمین‌شده TON نیست.</p>
+</section>
+</main><footer>JIRINGI MINING <span>•</span> POWERED BY TON</footer>
+</div><div id="toast" class="toast"></div>
+<script src="/static/app.js"></script>
 </body></html>
