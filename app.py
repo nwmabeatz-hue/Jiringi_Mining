@@ -22,16 +22,17 @@ TON_NETWORK = os.getenv("TON_NETWORK", "mainnet").lower()
 
 # Mining rewards are internal game points, not TON.
 LEVELS = {
-    1: {"price": 0, "rate": 1},
-    2: {"price": 1, "rate": 2},
-    3: {"price": 3, "rate": 4},
-    4: {"price": 5, "rate": 7},
-    5: {"price": 8, "rate": 11},
-    6: {"price": 10, "rate": 16},
+    1: {"price": 0, "rate": 1000},
+    2: {"price": 1, "rate": 2500},
+    3: {"price": 3, "rate": 5000},
+    4: {"price": 5, "rate": 7500},
+    5: {"price": 8, "rate": 10000},
+    6: {"price": 10, "rate": 15000},
 }
-MIN_WITHDRAW = 1000
+
+MIN_WITHDRAW = 5000
+
 MINING_SECONDS = 24 * 60 * 60
-INVOICE_TTL = 30 * 60
 
 logging.basicConfig(level=logging.INFO)
 log = logging.getLogger("jiringi")
@@ -120,7 +121,7 @@ def settle_mining(uid):
             return
         start, end = u["mining_started"], u["mining_ends"]
         if start and end and now >= end:
-            earned = (MINING_SECONDS / 3600) * LEVELS[int(u["level"])]["rate"]
+            earned = LEVELS[int(u["level"])]["rate"]
             c.execute("UPDATE users SET balance=balance+?, mining_started=NULL, mining_ends=NULL WHERE user_id=?", (earned, uid))
 
 def user_state(uid):
