@@ -18,7 +18,7 @@ function render(){
  $("rate").textContent=state.rate;
  $("walletStatus").textContent=state.wallet?state.wallet.slice(0,8)+"…"+state.wallet.slice(-6):"هنوز ثبت نشده";
  $("withdrawTag").textContent=state.withdraw_unlocked?"فعال":"قفل";
- $("withdrawInfo").textContent=state.withdraw_unlocked?"برداشت برای سطح ۲ به بالا فعال است. حداقل برداشت ۱۰۰۰ امتیاز است.":"برای فعال شدن برداشت، ابتدا به سطح ۲ ارتقا بده.";
+ $("withdrawInfo").textContent=state.withdraw_unlocked?"برداشت برای سطح ۲ به بالا فعال است. حداقل برداشت ۵۰۰۰ امتیاز است.":"برای فعال شدن برداشت، ابتدا به سطح ۲ ارتقا بده.";
  $("withdrawBtn").disabled=!state.withdraw_unlocked;
  $("levels").innerHTML="";
  for(let lv=2;lv<=6;lv++){
@@ -27,7 +27,7 @@ function render(){
   const label=lv===state.level?"سطح فعلی":lv<state.level?"تکمیل شده":lv===state.level+1?"قابل ارتقا":"ابتدا سطح قبلی";
   const btn=document.createElement("button");btn.className="outline-btn";btn.textContent=lv<=state.level?"تکمیل شده":`ارتقا با ${x.price} TON`;
   btn.disabled=lv!==state.level+1;btn.onclick=()=>upgrade(lv);
-  div.innerHTML=`<h3>سطح ${lv}</h3><p>سرعت: ${x.rate} امتیاز در ساعت</p><p>${label}</p>`;
+  div.innerHTML=`<h3>سطح ${lv}</h3><p>استخراج: ${fmt(x.rate)} امتیاز در ۲۴ ساعت</p><p>${label}</p>`;
   div.appendChild(btn);$("levels").appendChild(div);
  }
  $("mineBtn").disabled=state.mining_active;
