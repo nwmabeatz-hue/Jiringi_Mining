@@ -97,5 +97,5 @@ async function boot(){
  }catch(e){$("mineHint").textContent=e.message;toast(e.message)}
 }
 setInterval(updateTimer,250);
-setInterval(()=>{if(token)refresh()},30000);
+setInterval(()=>{if(token)refresh()},5000);
 boot();
