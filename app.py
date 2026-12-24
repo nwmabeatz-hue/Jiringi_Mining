@@ -33,7 +33,7 @@ LEVELS = {
 MIN_WITHDRAW = 5000
 
 MINING_SECONDS = 24 * 60 * 60
-
+INVOICE_TTL = 15 * 60
 logging.basicConfig(level=logging.INFO)
 log = logging.getLogger("jiringi")
 app = FastAPI(title="Jiringi Mining")
