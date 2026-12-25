@@ -52,6 +52,9 @@ def init_db():
             level INTEGER NOT NULL DEFAULT 1, balance REAL NOT NULL DEFAULT 0,
             mining_started INTEGER, mining_ends INTEGER, wallet TEXT,
             created_at INTEGER NOT NULL)""")
+                cols = {r["name"] for r in c.execute("PRAGMA table_info(users)")}
+        if "mining_last_update" not in cols:
+            c.execute("ALTER TABLE users ADD COLUMN mining_last_update INTEGER")
         c.execute("""CREATE TABLE IF NOT EXISTS invoices(
             invoice_id TEXT PRIMARY KEY, user_id INTEGER NOT NULL, level INTEGER NOT NULL,
             amount_nano INTEGER NOT NULL, comment TEXT NOT NULL UNIQUE,
@@ -115,15 +118,44 @@ def user_row(uid):
 
 def settle_mining(uid):
     now = int(time.time())
+
     with db() as c:
-        u = c.execute("SELECT * FROM users WHERE user_id=?", (uid,)).fetchone()
+        u = c.execute(
+            "SELECT * FROM users WHERE user_id=?", (uid,)
+        ).fetchone()
+
         if not u:
             return
-        start, end = u["mining_started"], u["mining_ends"]
-        if start and end and now >= end:
-            earned = LEVELS[int(u["level"])]["rate"]
-            c.execute("UPDATE users SET balance=balance+?, mining_started=NULL, mining_ends=NULL WHERE user_id=?", (earned, uid))
 
+        start = u["mining_started"]
+        end = u["mining_ends"]
+
+        if not start or not end:
+            return
+
+        last = u["mining_last_update"] or start
+        stop = min(now, end)
+
+        if stop > last:
+            rate = LEVELS[int(u["level"])]["rate"]
+            earned = (stop - last) * rate / MINING_SECONDS
+
+            c.execute(
+                """UPDATE users
+                SET balance=balance+?, mining_last_update=?
+                WHERE user_id=?""",
+                (earned, stop, uid)
+            )
+
+        if now >= end:
+            c.execute(
+                """UPDATE users
+                SET mining_started=NULL,
+                    mining_ends=NULL,
+                    mining_last_update=NULL
+                WHERE user_id=?""",
+                (uid,)
+            )
 def user_state(uid):
     settle_mining(uid)
     u = user_row(uid)
@@ -187,15 +219,28 @@ def save_wallet(body: WalletBody, authorization: str = Header(default="")):
 @app.post("/api/mine/start")
 def start_mining(authorization: str = Header(default="")):
     uid = current_user(authorization)
+
+    settle_mining(uid)
+
     now = int(time.time())
+
     with db() as c:
-        u = c.execute("SELECT * FROM users WHERE user_id=?", (uid,)).fetchone()
+        u = c.execute(
+            "SELECT * FROM users WHERE user_id=?", (uid,)
+        ).fetchone()
+
         if u["mining_started"] and u["mining_ends"] and now < u["mining_ends"]:
             raise HTTPException(409, "استخراج هنوز فعال است.")
-        if u["mining_started"] and u["mining_ends"] and now >= u["mining_ends"]:
-            earned = 24 * LEVELS[int(u["level"])]["rate"]
-            c.execute("UPDATE users SET balance=balance+? WHERE user_id=?", (earned, uid))
-        c.execute("UPDATE users SET mining_started=?, mining_ends=? WHERE user_id=?", (now, now + MINING_SECONDS, uid))
+
+        c.execute(
+            """UPDATE users
+            SET mining_started=?,
+                mining_ends=?,
+                mining_last_update=?
+            WHERE user_id=?""",
+            (now, now + MINING_SECONDS, now, uid)
+        )
+
     return user_state(uid)
 
 class UpgradeBody(BaseModel):
@@ -293,7 +338,8 @@ class WithdrawBody(BaseModel):
 
 @app.post("/api/withdraw")
 def withdraw(body: WithdrawBody, authorization: str = Header(default="")):
-    uid = current_user(authorization)
+        uid = current_user(authorization)
+    settle_mining(uid)
     u = user_row(uid)
     if int(u["level"]) < 2:
         raise HTTPException(403, "برای برداشت باید حداقل سطح ۲ داشته باشی.")
