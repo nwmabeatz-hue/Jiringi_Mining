@@ -52,9 +52,11 @@ def init_db():
             level INTEGER NOT NULL DEFAULT 1, balance REAL NOT NULL DEFAULT 0,
             mining_started INTEGER, mining_ends INTEGER, wallet TEXT,
             created_at INTEGER NOT NULL)""")
-                cols = {r["name"] for r in c.execute("PRAGMA table_info(users)")}
+        
+       cols = {r["name"] for r in c.execute("PRAGMA table_info(users)")}
         if "mining_last_update" not in cols:
-            c.execute("ALTER TABLE users ADD COLUMN mining_last_update INTEGER")
+        c.execute("ALTER TABLE users ADD COLUMN mining_last_update INTEGER")
+            
         c.execute("""CREATE TABLE IF NOT EXISTS invoices(
             invoice_id TEXT PRIMARY KEY, user_id INTEGER NOT NULL, level INTEGER NOT NULL,
             amount_nano INTEGER NOT NULL, comment TEXT NOT NULL UNIQUE,
