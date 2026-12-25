@@ -338,7 +338,7 @@ class WithdrawBody(BaseModel):
 
 @app.post("/api/withdraw")
 def withdraw(body: WithdrawBody, authorization: str = Header(default="")):
-        uid = current_user(authorization)
+    uid = current_user(authorization)
     settle_mining(uid)
     u = user_row(uid)
     if int(u["level"]) < 2:
